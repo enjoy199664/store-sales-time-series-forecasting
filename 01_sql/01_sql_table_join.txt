@@ -1,0 +1,20 @@
+1_table_join
+
+creat table store_sales.join_df as 
+select 
+sst.id, sst.date, sst.store_nbr, sst.family, sst.sales, sst.onpromotion,
+sso.dcoilwtico, 
+sshe.type as holiday__type, sshe.locale, sshe.locale_name, sshe.description, sshe.transferred,
+sstr.transactions,
+sss.city, sss.state, sss.type, sss.cluster
+
+from store_sales.train sst 
+left join store_sales.oil sso on sst.date = sso.date
+left join store_sales.holidays_events sshe on sst.date = sshe.date
+left join store_sales.transactions sstr on (sst.date = sstr.date and sst.store_nbr = sstr.store_nbr)
+left join store_sales.stores sss on sst.store_nbr = sss.store_nbr
+
+# transaction 결측치는 해당 날짜에 매장 휴일등의 사유로 거래가 없어서 생긴 결측치
+# dcoilwtico 결측치는 유가가 공시되는 날(평일, 거래일)만 있고, 주말/공휴일에는 아예 행이 없거나 값이 NULL
+# holidays_events (매장 휴일 관련 테이블)을 조인하는 과정에서 일부 중복값이 발생 -> 특정날짜에 매장 휴일 사유가 2개 이상인 경우가 있음 
+
